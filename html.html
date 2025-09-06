@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Recommendation System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #f4f4f4;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            max-width: 400px;
+            margin: auto;
+        }
+        input, button {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .recommendations {
+            margin-top: 20px;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Movie Recommendation System</h2>
+        <input type="text" id="movieTitle" placeholder="Enter a movie title">
+        <button onclick="getRecommendations()">Get Recommendations</button>
+        <div id="recommendations" class="recommendations"></div>
+    </div>
+
+    <script>
+        function getRecommendations() {
+            let title = document.getElementById("movieTitle").value;
+            if (!title) return;
+
+            fetch("http://127.0.0.1:5000/recommend", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ title: title })
+            })
+            .then(response => response.json())
+            .then(data => {
+                let recDiv = document.getElementById("recommendations");
+                recDiv.innerHTML = "";
+                
+                if (data.error) {
+                    recDiv.innerHTML = `<p style="color: red;">${data.error}</p>`;
+                } else {
+                    recDiv.innerHTML = "<h3>Recommended Movies:</h3><ul>" +
+                        data.recommendations.map(movie => `<li>${movie}</li>`).join("") +
+                        "</ul>";
+                }
+            })
+            .catch(error => {
+                document.getElementById("recommendations").innerHTML = "<p style='color: red;'>Failed to fetch recommendations.</p>";
+            });
+        }
+    </script>
+</body>
+</html>
